@@ -1,0 +1,53 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.24.5'
+        channel: 'stable'
+        cache: true
+        
+    - name: Install dependencies
+      run: flutter pub get
+      
+    - name: Run tests
+      run: flutter test
+      
+    - name: Analyze code
+      run: flutter analyze
+      
+    - name: Build iOS Debug (no codesign)
+      run: |
+        flutter build ios --debug --no-codesign
+        
+    - name: Build iOS Release (no codesign)
+      run: |
+        flutter build ios --release --no-codesign
+        
+    - name: Upload iOS Debug Build
+      uses: actions/upload-artifact@v4
+      with:
+        name: hello-flutter-ios-debug-build
+        path: build/ios/iphoneos/Runner.app
+        retention-days: 30
+        
+    - name: Upload iOS Release Build
+      uses: actions/upload-artifact@v4
+      with:
+        name: hello-flutter-ios-release-build
+        path: build/ios/iphoneos/Runner.app
+        retention-days: 90
